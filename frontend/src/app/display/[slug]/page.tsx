@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { getPublicOrgInfo } from "@/lib/api";
 import { supabase } from "@/lib/supabase";
@@ -13,7 +13,7 @@ interface DisplayToken {
   token_number: number;
 }
 
-export default function WaitingRoomDisplayPage() {
+function WaitingRoomDisplayContent() {
   const { slug } = useParams<{ slug: string }>();
   const [orgName, setOrgName] = useState("");
   const [queueId, setQueueId] = useState<string | null>(null);
@@ -62,7 +62,7 @@ export default function WaitingRoomDisplayPage() {
   return (
     <main className="min-h-screen bg-slate-950 text-white p-8 flex flex-col justify-between">
       <header className="flex items-center justify-between border-b border-slate-800 pb-4">
-        <h1 className="text-2xl font-bold tracking-tight">{orgName || "QueueZero Display"}</h1>
+        <h1 className="text-2xl font-bold tracking-tight">{orgName || "SkipWait Display"}</h1>
         <span className="text-xs uppercase tracking-widest text-emerald-400 font-semibold">
           ● Live Queue
         </span>
@@ -104,8 +104,22 @@ export default function WaitingRoomDisplayPage() {
       </section>
 
       <footer className="text-center text-xs text-slate-500">
-        Powered by QueueZero
+        Powered by SkipWait
       </footer>
     </main>
+  );
+}
+
+export default function WaitingRoomDisplayPage() {
+  return (
+    <Suspense
+      fallback={
+        <main className="min-h-screen bg-slate-950 text-white flex items-center justify-center">
+          Loading display...
+        </main>
+      }
+    >
+      <WaitingRoomDisplayContent />
+    </Suspense>
   );
 }

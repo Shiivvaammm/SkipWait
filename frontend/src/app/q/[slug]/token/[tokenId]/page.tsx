@@ -1,13 +1,15 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useParams } from "next/navigation";
 import { getTokenStatus, TokenStatusView } from "@/lib/api";
 import { supabase } from "@/lib/supabase";
 
 function playTurnAlertSound() {
   try {
-    const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    const AudioCtx =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
     const ctx = new AudioCtx();
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
@@ -24,7 +26,7 @@ function playTurnAlertSound() {
   }
 }
 
-export default function LiveTokenTrackerPage() {
+function LiveTokenTrackerContent() {
   const { tokenId } = useParams<{ slug: string; tokenId: string }>();
   const [data, setData] = useState<TokenStatusView | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -33,7 +35,11 @@ export default function LiveTokenTrackerPage() {
   const refreshStatus = useCallback(async () => {
     try {
       const latest = await getTokenStatus(tokenId);
-      if (prevStatusRef.current && prevStatusRef.current !== "called" && latest.status === "called") {
+      if (
+        prevStatusRef.current &&
+        prevStatusRef.current !== "called" &&
+        latest.status === "called"
+      ) {
         playTurnAlertSound();
       }
       prevStatusRef.current = latest.status;
@@ -93,7 +99,13 @@ export default function LiveTokenTrackerPage() {
           <span>Now Serving: {data.now_serving ?? "—"}</span>
         </div>
 
-        <div className={`p-6 rounded-2xl ${isCalled ? "bg-emerald-50 border-2 border-emerald-400" : "bg-indigo-50 border border-indigo-100"}`}>
+        <div
+          className={`p-6 rounded-2xl ${
+            isCalled
+              ? "bg-emerald-50 border-2 border-emerald-400"
+              : "bg-indigo-50 border border-indigo-100"
+          }`}
+        >
           <p className="text-xs uppercase tracking-wider font-semibold text-slate-500">
             Your Token
           </p>
@@ -114,5 +126,19 @@ export default function LiveTokenTrackerPage() {
         </p>
       </div>
     </main>
+  );
+}
+
+export default function LiveTokenTrackerPage() {
+  return (
+    <Suspense
+      fallback={
+        <main className="min-h-screen flex items-center justify-center bg-slate-50">
+          Loading token...
+        </main>
+      }
+    >
+      <LiveTokenTrackerContent />
+    </Suspense>
   );
 }

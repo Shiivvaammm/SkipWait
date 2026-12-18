@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { getPublicOrgInfo, joinQueue, PublicOrgResponse } from "@/lib/api";
 
-export default function CustomerCheckInPage() {
+function CustomerCheckInContent() {
   const { slug } = useParams<{ slug: string }>();
   const router = useRouter();
 
@@ -79,7 +79,7 @@ export default function CustomerCheckInPage() {
       <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 max-w-md w-full space-y-5">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wider text-indigo-600">
-            QueueZero Check-In
+            SkipWait Check-In
           </p>
           <h1 className="text-2xl font-bold text-slate-900 mt-1">
             {orgData.organization.name}
@@ -184,5 +184,19 @@ export default function CustomerCheckInPage() {
         )}
       </div>
     </main>
+  );
+}
+
+export default function CustomerCheckInPage() {
+  return (
+    <Suspense
+      fallback={
+        <main className="min-h-screen flex items-center justify-center bg-slate-50">
+          Loading...
+        </main>
+      }
+    >
+      <CustomerCheckInContent />
+    </Suspense>
   );
 }
