@@ -1,37 +1,98 @@
-"""Application configuration loaded from environment variables."""
+"""Background email notifications when a customer is <= 2 turns away."""
 
-from functools import lru_cache
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from datetime import datetime, timezone
+from email.message import EmailMessage
+import logging
+import smtplib
+
+from app.config import get_settings
+from app.db import get_supabase
+from app.models import TokenStatus
+
+logger = logging.getLogger(__name__)
 
 
-class Settings(BaseSettings):
-    """Typed settings for QueueZero backend."""
+def send_turn_soon_email(
+    to_email: str,
+    customer_name: str,
+    org_name: str,
+    display_code: str,
+    turns_away: int,
+) -> bool:
+    """Send a free SMTP email alert. Returns True if sent, False if skipped/failed."""
+    settings = get_settings()
+    if not settings.smtp_user or not settings.smtp_password:
+        logger.info("SMTP not configured; skipping email to %s", to_email)
+        return False
 
-    supabase_url: str = ""
-    supabase_anon_key: str = ""
-    supabase_service_role_key: str = ""
-    allowed_origins: str = "http://localhost:3000"
+    msg = EmailMessage()
+    msg["Subject"] = f"[{org_name}] Your turn is coming up! (Token {display_code})"
+    msg["From"] = f"{settings.smtp_from_name} <{settings.smtp_user}>"
+    msg["To"] = to_email
 
-    # Free SMTP settings (Phase 4)
-    smtp_host: str = "smtp.gmail.com"
-    smtp_port: int = 587
-    smtp_user: str = ""
-    smtp_password: str = ""
-    smtp_from_name: str = "QueueZero"
-
-    model_config = SettingsConfigDict(
-        env_file=".env",
-        env_file_encoding="utf-8",
-        extra="ignore",
+    turn_text = (
+        "next in line (1 turn away)"
+        if turns_away == 1
+        else f"{turns_away} turns away"
+    )
+    msg.set_content(
+        f"Hi {customer_name},\n\n"
+        f"Your token {display_code} at {org_name} is now {turn_text}.\n"
+        f"Please head toward the waiting area so you don't miss your turn.\n\n"
+        f"— SkipWait"
     )
 
-    @property
-    def cors_origins(self) -> list[str]:
-        """Split comma-separated CORS origins into a clean list."""
-        return [o.strip() for o in self.allowed_origins.split(",") if o.strip()]
+    try:
+        with smtplib.SMTP(settings.smtp_host, settings.smtp_port, timeout=10) as server:
+            server.starttls()
+            server.login(settings.smtp_user, settings.smtp_password)
+            server.send_message(msg)
+        return True
+    except Exception as exc:
+        logger.warning("Failed to send email to %s: %s", to_email, exc)
+        return False
 
 
-@lru_cache
-def get_settings() -> Settings:
-    """Return a cached Settings instance."""
-    return Settings()
+def notify_upcoming_customers(queue_id: str) -> None:
+    """Notify waiting customers who are 1 or 2 turns away (deduplicated via notified_at)."""
+    supabase = get_supabase()
+
+    q_res = (
+        supabase.table("queues")
+        .select("id, organizations!inner(name)")
+        .eq("id", queue_id)
+        .limit(1)
+        .execute()
+    )
+    if not q_res.data:
+        return
+    org_name = q_res.data[0]["organizations"]["name"]
+
+    waiting_res = (
+        supabase.table("tokens")
+        .select("id, display_code, customer_name, customer_email, notified_at")
+        .eq("queue_id", queue_id)
+        .eq("status", TokenStatus.WAITING.value)
+        .order("token_number", desc=False)
+        .limit(2)
+        .execute()
+    )
+
+    now_iso = datetime.now(timezone.utc).isoformat()
+    for idx, token in enumerate(waiting_res.data):
+        email = token.get("customer_email")
+        if not email or token.get("notified_at") is not None:
+            continue
+
+        turns_away = idx + 1
+        sent = send_turn_soon_email(
+            to_email=email,
+            customer_name=token["customer_name"],
+            org_name=org_name,
+            display_code=token["display_code"],
+            turns_away=turns_away,
+        )
+        if sent:
+            supabase.table("tokens").update({"notified_at": now_iso}).eq(
+                "id", token["id"]
+            ).execute()
