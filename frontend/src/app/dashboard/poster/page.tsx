@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { QRCodeSVG } from "qrcode.react";
 import { supabase } from "@/lib/supabase";
 import { getMyOrganizations, Organization } from "@/lib/staffApi";
+import { Logo } from "@/components/Logo";
 
 export default function QRPosterPage() {
   const router = useRouter();
@@ -53,9 +54,9 @@ export default function QRPosterPage() {
 
       <div className="bg-white p-10 rounded-3xl shadow-md border border-slate-200 max-w-md w-full text-center space-y-6 print:shadow-none print:border-2">
         <div>
-          <p className="text-xs font-bold uppercase tracking-widest text-indigo-600">
-            QueueZero · No App Needed
-          </p>
+          <div className="flex justify-center">
+            <Logo size="md" />
+          </div>
           <h1 className="text-3xl font-extrabold text-slate-900 mt-2">{org.name}</h1>
           <p className="text-slate-500 mt-1 text-sm">
             Scan to join the queue &amp; track your live turn

@@ -4,6 +4,7 @@ import { Suspense, useCallback, useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { getPublicOrgInfo } from "@/lib/api";
 import { supabase } from "@/lib/supabase";
+import { Logo } from "@/components/Logo";
 
 interface DisplayToken {
   id: string;
@@ -62,7 +63,13 @@ function WaitingRoomDisplayContent() {
   return (
     <main className="min-h-screen bg-slate-950 text-white p-8 flex flex-col justify-between">
       <header className="flex items-center justify-between border-b border-slate-800 pb-4">
-        <h1 className="text-2xl font-bold tracking-tight">{orgName || "SkipWait Display"}</h1>
+        <div className="flex items-center gap-4">
+          <Logo dark size="md" />
+          <span className="text-slate-600">|</span>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-200">
+            {orgName || "Waiting Room"}
+          </h1>
+        </div>
         <span className="text-xs uppercase tracking-widest text-emerald-400 font-semibold">
           ● Live Queue
         </span>

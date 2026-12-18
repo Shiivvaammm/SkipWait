@@ -2,6 +2,7 @@
 
 import { Suspense, useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
+import { Logo } from "@/components/Logo";
 import { getPublicOrgInfo, joinQueue, PublicOrgResponse } from "@/lib/api";
 
 function CustomerCheckInContent() {
@@ -64,9 +65,9 @@ function CustomerCheckInContent() {
   if (!orgData) {
     return (
       <main className="min-h-screen flex items-center justify-center bg-slate-50 p-4">
-        <div className="bg-white p-6 rounded-2xl shadow-sm border max-w-sm w-full text-center">
-          <h1 className="text-lg font-semibold text-red-600">Not Found</h1>
-          <p className="text-sm text-slate-600 mt-1">{error}</p>
+        <div className="bg-white p-6 rounded-3xl shadow-sm border border-slate-200 max-w-sm w-full text-center space-y-2">
+          <h1 className="text-lg font-bold text-red-600">Queue Not Found</h1>
+          <p className="text-sm text-slate-600">{error}</p>
         </div>
       </main>
     );
@@ -75,17 +76,21 @@ function CustomerCheckInContent() {
   const activeQueues = orgData.queues.filter((q) => q.is_active);
 
   return (
-    <main className="min-h-screen flex items-center justify-center bg-slate-50 p-4">
-      <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 max-w-md w-full space-y-5">
+    <main className="min-h-screen flex flex-col items-center justify-center bg-gradient-to-b from-slate-50 to-indigo-50/40 p-4 text-slate-900">
+      <div className="bg-white p-7 rounded-3xl shadow-sm border border-slate-200 max-w-md w-full space-y-5">
+        <div className="flex items-center justify-between">
+          <Logo size="sm" />
+          <span className="text-[11px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+            No App Needed
+          </span>
+        </div>
+
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-indigo-600">
-            SkipWait Check-In
-          </p>
-          <h1 className="text-2xl font-bold text-slate-900 mt-1">
+          <h1 className="text-2xl font-extrabold text-slate-900">
             {orgData.organization.name}
           </h1>
           <p className="text-sm text-slate-500 mt-1">
-            Get a live token—no app install needed.
+            Grab a live token and wait anywhere comfortably.
           </p>
         </div>
 
@@ -93,27 +98,27 @@ function CustomerCheckInContent() {
           <button
             type="button"
             onClick={() => router.push(`/q/${slug}/token/${savedTokenId}`)}
-            className="w-full py-2.5 px-4 rounded-xl bg-indigo-50 text-indigo-700 font-medium text-sm border border-indigo-200 hover:bg-indigo-100 transition"
+            className="w-full py-2.5 px-4 rounded-xl bg-indigo-50 text-indigo-700 font-semibold text-sm border border-indigo-200 hover:bg-indigo-100 transition"
           >
             View My Existing Token →
           </button>
         )}
 
         {activeQueues.length === 0 ? (
-          <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-sm">
+          <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-800 text-sm">
             Check-ins are currently paused. Please check with the reception desk.
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
             {activeQueues.length > 1 && (
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">
+                <label className="block text-sm font-medium text-slate-700 mb-1.5">
                   Select Service / Counter
                 </label>
                 <select
                   value={selectedQueueId}
                   onChange={(e) => setSelectedQueueId(e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white"
+                  className="w-full rounded-xl border border-slate-300 bg-white text-slate-900 px-3.5 py-2.5 text-sm"
                 >
                   {activeQueues.map((q) => (
                     <option key={q.id} value={q.id}>
@@ -125,7 +130,7 @@ function CustomerCheckInContent() {
             )}
 
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">
+              <label className="block text-sm font-medium text-slate-700 mb-1.5">
                 Your Name *
               </label>
               <input
@@ -134,12 +139,12 @@ function CustomerCheckInContent() {
                 placeholder="e.g. Aarav Sharma"
                 value={customerName}
                 onChange={(e) => setCustomerName(e.target.value)}
-                className="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="w-full rounded-xl border border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">
+              <label className="block text-sm font-medium text-slate-700 mb-1.5">
                 Email (optional, for 2-turns-away alert)
               </label>
               <input
@@ -147,13 +152,13 @@ function CustomerCheckInContent() {
                 placeholder="you@example.com"
                 value={customerEmail}
                 onChange={(e) => setCustomerEmail(e.target.value)}
-                className="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="w-full rounded-xl border border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />
             </div>
 
             {orgData.organization.requires_pin && (
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">
+                <label className="block text-sm font-medium text-slate-700 mb-1.5">
                   Reception PIN *
                 </label>
                 <input
@@ -162,13 +167,13 @@ function CustomerCheckInContent() {
                   placeholder="4-digit PIN shown at desk"
                   value={pin}
                   onChange={(e) => setPin(e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="w-full rounded-xl border border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 />
               </div>
             )}
 
             {error && (
-              <p className="text-sm text-red-600 bg-red-50 p-2.5 rounded-lg">
+              <p className="text-sm text-red-700 bg-red-50 border border-red-200 p-3 rounded-xl">
                 {error}
               </p>
             )}
@@ -176,7 +181,7 @@ function CustomerCheckInContent() {
             <button
               type="submit"
               disabled={submitting}
-              className="w-full py-3 px-4 rounded-xl bg-indigo-600 text-white font-semibold text-sm hover:bg-indigo-700 disabled:opacity-50 transition"
+              className="w-full py-3.5 px-4 rounded-xl bg-indigo-600 text-white font-semibold text-sm hover:bg-indigo-700 disabled:opacity-50 shadow-sm transition"
             >
               {submitting ? "Getting your token..." : "Get Live Token"}
             </button>

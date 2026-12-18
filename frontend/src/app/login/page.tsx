@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
+import { Logo } from "@/components/Logo";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -55,8 +56,8 @@ export default function LoginPage() {
     <main className="min-h-screen flex flex-col items-center justify-center bg-gradient-to-br from-slate-50 via-indigo-50/40 to-slate-100 p-4 text-slate-900">
       <div className="w-full max-w-md space-y-6">
         <div className="text-center">
-          <Link href="/" className="text-2xl font-extrabold tracking-tight text-indigo-600">
-            SkipWait
+          <Link href="/" className="inline-block">
+            <Logo size="lg" />
           </Link>
           <p className="text-sm text-slate-500 mt-1">
             Staff &amp; Business Owner Portal

@@ -80,3 +80,14 @@ export function toggleQueueActive(accessToken: string, queueId: string) {
     method: "PATCH",
   });
 }
+
+export interface QueueStats {
+  served_count: number;
+  waiting_count: number;
+  skipped_count: number;
+  avg_service_mins: number;
+}
+
+export function getQueueStats(accessToken: string, queueId: string): Promise<QueueStats> {
+  return authFetch(`/api/queues/${queueId}/stats`, accessToken);
+}
