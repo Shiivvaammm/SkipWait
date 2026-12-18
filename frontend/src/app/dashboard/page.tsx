@@ -190,7 +190,7 @@ export default function StaffDashboardPage() {
             <input
               type="text"
               required
-              pattern="^[a-z0-9-]+$"
+              pattern="^[a-z0-9\-]+$"
               placeholder="URL Slug (e.g. sharma-clinic)"
               value={bizSlug}
               onChange={(e) => setBizSlug(e.target.value)}
