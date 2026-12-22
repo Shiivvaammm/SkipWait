@@ -57,6 +57,8 @@ def join_queue(
     client_ip = request.client.host if request.client else "unknown"
     enforce_rate_limit(client_ip)
 
+    supabase = get_supabase()
+
     org_res = (
         supabase.table("organizations")
         .select("id, daily_pin")
