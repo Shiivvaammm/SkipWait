@@ -1,4 +1,4 @@
-"""Pydantic request and response schemas for QueueZero."""
+"""Pydantic request and response schemas for SkipWait."""
 
 from datetime import datetime
 from enum import Enum

@@ -5,7 +5,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    """Typed settings for QueueZero backend."""
+    """Typed settings for SkipWait backend."""
 
     supabase_url: str = ""
     supabase_anon_key: str = ""
@@ -17,7 +17,7 @@ class Settings(BaseSettings):
     smtp_port: int = 587
     smtp_user: str = ""
     smtp_password: str = ""
-    smtp_from_name: str = "QueueZero"
+    smtp_from_name: str = "SkipWait"
 
     model_config = SettingsConfigDict(
         env_file=".env",

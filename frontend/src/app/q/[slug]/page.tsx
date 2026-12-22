@@ -20,7 +20,7 @@ function CustomerCheckInContent() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    const existing = localStorage.getItem(`queuezero_token_${slug}`);
+    const existing = localStorage.getItem(`skipwait_token_${slug}`);
     if (existing) setSavedTokenId(existing);
 
     getPublicOrgInfo(slug)
@@ -45,7 +45,7 @@ function CustomerCheckInContent() {
         pin: pin.trim() || undefined,
         queue_id: selectedQueueId || undefined,
       });
-      localStorage.setItem(`queuezero_token_${slug}`, token.id);
+      localStorage.setItem(`skipwait_token_${slug}`, token.id);
       router.push(`/q/${slug}/token/${token.id}`);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Failed to join queue");

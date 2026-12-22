@@ -1,4 +1,4 @@
-"""QueueZero FastAPI application entrypoint."""
+"""SkipWait FastAPI application entrypoint."""
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -8,7 +8,7 @@ from app.routers import orgs, public, queues
 settings = get_settings()
 
 app = FastAPI(
-    title="QueueZero API",
+    title="SkipWait API",
     description="Multi-tenant live QR queue & appointment tracker backend",
     version="0.1.0",
 )
@@ -30,4 +30,4 @@ app.include_router(public.router)
 @app.get("/health")
 def health_check():
     """Lightweight health check endpoint for uptime monitoring."""
-    return {"status": "ok", "service": "queuezero-api"}
+    return {"status": "ok", "service": "skipwait-api"}
